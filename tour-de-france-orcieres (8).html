@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Tour de France à Orcières – 23 juillet 2026</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- Marvin Visions (display, hébergée localement) ---------- */
+  @font-face{
+    font-family:"Marvin Visions";
+    src:url("MarvinVisions-Bold.woff2") format("woff2");
+    font-weight:700;font-style:normal;font-display:swap;
+  }
+  @font-face{
+    font-family:"Marvin Visions";
+    src:url("MarvinVisions-Regular.woff2") format("woff2");
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+
+  :root{
+    --blanc:#ffffff;
+    --paille:#faf8f2;       /* fond clair cassé */
+    --encre:#16150f;        /* texte foncé */
+    --encre-doux:#52503f;   /* texte secondaire */
+    --gris:#8d8a7c;
+    --jaune:#ffd400;
+    --jaune-vif:#ffe23d;
+    --ligne:rgba(22,21,15,.10);
+    --noir:#100f0c;         /* sections sombres ponctuelles */
+    --display:"Marvin Visions","Archivo Black","Arial Black",sans-serif;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--body);background:var(--blanc);color:var(--encre);
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  #progress{
+    position:fixed;top:0;left:0;height:4px;width:0%;
+    background:linear-gradient(90deg,var(--jaune),var(--jaune-vif));
+    z-index:1000;transition:width .1s linear;
+  }
+
+  /* reveals */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}
+  .reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+  /* glissement latéral pour sections alternées */
+  .slide-l{opacity:0;transform:translateX(-60px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+  .slide-r{opacity:0;transform:translateX(60px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+  .slide-l.in,.slide-r.in{opacity:1;transform:none}
+
+  /* ---------- HERO (clair) ---------- */
+  .hero{
+    position:relative;min-height:100vh;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;text-align:center;
+    padding:120px 24px 90px;overflow:hidden;background:var(--paille);
+  }
+  .hero-deco{position:absolute;inset:0;z-index:0;opacity:.5;
+    background:
+      radial-gradient(circle at 80% 12%,rgba(255,212,0,.22),transparent 40%),
+      radial-gradient(circle at 12% 85%,rgba(255,212,0,.14),transparent 38%);
+  }
+  .hero .wrap{position:relative;z-index:2;max-width:960px}
+  .hero-logo{width:clamp(130px,16vw,190px);height:auto;margin:0 auto 30px;display:block}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:12px;
+    font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--encre-doux);margin-bottom:24px;
+  }
+  .eyebrow::before,.eyebrow::after{content:"";width:30px;height:2px;background:var(--jaune)}
+  .hero h1{
+    font-family:var(--display);font-size:clamp(38px,7vw,86px);line-height:.96;
+    letter-spacing:-.01em;text-transform:uppercase;color:var(--encre);
+  }
+  /* ligne typewriter */
+  .type-line{margin-top:10px;font-family:var(--display);font-size:clamp(34px,6.4vw,78px);line-height:1;text-transform:uppercase;letter-spacing:-.01em;min-height:1.1em}
+  #typed{color:var(--jaune)}
+  .caret{display:inline-block;width:.06em;background:var(--jaune);margin-left:.04em;animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .hero .lede{margin:26px auto 0;max-width:46ch;font-size:clamp(16px,2vw,20px);color:var(--encre-doux)}
+  .date-badge{
+    margin-top:34px;display:inline-flex;align-items:baseline;gap:14px;
+    background:var(--encre);color:#fff;padding:14px 24px;border-radius:12px;font-weight:800;
+  }
+  .date-badge .d{font-family:var(--display);font-size:24px;letter-spacing:-.02em;color:var(--jaune)}
+  .date-badge .l{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;color:var(--gris);font-size:11px;letter-spacing:.2em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .scroll-hint span{width:1px;height:32px;background:var(--gris);animation:scrolldot 1.8s infinite}
+  @keyframes scrolldot{0%{transform:scaleY(0);transform-origin:top}40%{transform:scaleY(1);transform-origin:top}60%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* ---------- COUNTDOWN ---------- */
+  .countdown{background:var(--jaune);color:var(--encre);padding:50px 0;position:relative}
+  .cd-label{text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:14px;margin-bottom:26px}
+  .cd-grid{display:flex;justify-content:center;gap:clamp(14px,5vw,56px);flex-wrap:wrap}
+  .cd-unit{text-align:center;min-width:66px}
+  .cd-num{font-family:var(--display);font-size:clamp(46px,9vw,80px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .cd-cap{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-top:8px;opacity:.65}
+
+  /* ---------- marquee logos ---------- */
+  .marquee-wrap{background:var(--blanc);border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne);padding:30px 0;overflow:hidden}
+  .marquee-title{text-align:center;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);margin-bottom:24px}
+  .marquee{display:flex;gap:64px;width:max-content;animation:scrollx 26s linear infinite}
+  .marquee:hover{animation-play-state:paused}
+  .marquee .item{font-family:var(--display);font-size:clamp(18px,2.4vw,26px);text-transform:uppercase;color:var(--encre);opacity:.32;white-space:nowrap;letter-spacing:-.01em;transition:opacity .3s}
+  .marquee .item:hover{opacity:1;color:var(--encre)}
+  @keyframes scrollx{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section.block{padding:100px 0;border-top:1px solid var(--ligne);position:relative;background:var(--blanc)}
+  section.block.paille{background:var(--paille)}
+  .sec-eyebrow{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--encre-doux);margin-bottom:16px}
+  .sec-eyebrow b{color:var(--jaune)}
+  h2{font-family:var(--display);font-size:clamp(30px,4.6vw,50px);line-height:1.02;text-transform:uppercase;letter-spacing:-.01em;max-width:18ch;margin-bottom:24px;color:var(--encre)}
+  p.big{font-size:clamp(16px,1.9vw,19px);color:var(--encre-doux);max-width:62ch}
+  p.big strong{color:var(--encre)}
+
+  /* gros chiffre */
+  .bignum-band{padding:120px 0;border-top:1px solid var(--ligne);text-align:center;position:relative;overflow:hidden;background:var(--paille)}
+  .bignum-band .ghost{font-family:var(--display);font-size:clamp(110px,28vw,400px);line-height:.8;color:var(--encre);letter-spacing:-.04em;font-variant-numeric:tabular-nums;display:block}
+  .bignum-band .ghost .hl{color:var(--jaune)}
+  .bignum-band .ghost .u{font-size:.26em;color:var(--encre-doux);vertical-align:super;margin-left:.1em}
+  .bignum-band .cap{margin-top:18px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.22em;color:var(--gris)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ligne);border:1px solid var(--ligne);margin-top:48px;border-radius:14px;overflow:hidden}
+  .stat{background:var(--blanc);padding:30px 22px}
+  .stat .v{font-family:var(--display);font-size:clamp(28px,3.6vw,44px);color:var(--encre);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .v .u{font-size:.5em;color:var(--gris)}
+  .stat .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gris);margin-top:10px}
+
+  /* figures + zoom doux */
+  .profil{border:1px solid var(--ligne);background:var(--blanc);padding:14px;margin-top:40px;border-radius:16px;box-shadow:0 18px 50px -28px rgba(22,21,15,.3)}
+  .profil .frame{overflow:hidden;border-radius:12px}
+  .profil img,.profil video{width:100%;display:block;transform:scale(1.08);opacity:0;transition:transform 1.4s cubic-bezier(.16,1,.3,1),opacity 1s ease}
+  .profil.in img,.profil.in video{transform:scale(1);opacity:1}
+  .profil figcaption{font-size:12px;color:var(--gris);padding:14px 4px 4px;letter-spacing:.04em}
+
+  /* ---------- section alternée image+texte (façon Streetwise) ---------- */
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:90px 0;border-top:1px solid var(--ligne)}
+  .feature:nth-child(even) .feature-media{order:2}
+  .feature-text .k{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--jaune);margin-bottom:14px}
+  .feature-text h3{font-family:var(--display);font-size:clamp(26px,3.4vw,40px);line-height:1.05;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:18px}
+  .feature-text p{font-size:17px;color:var(--encre-doux);max-width:46ch}
+  .feature-text .mini{display:flex;gap:30px;margin-top:24px;flex-wrap:wrap}
+  .feature-text .mini b{font-family:var(--display);font-size:30px;display:block;letter-spacing:-.02em}
+  .feature-text .mini small{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.1em}
+  .feature-media{border:1px solid var(--ligne);border-radius:18px;overflow:hidden;background:var(--paille);box-shadow:0 24px 60px -32px rgba(22,21,15,.4)}
+  .feature-media img,.feature-media video{width:100%;display:block;transform:scale(1.1);opacity:0;transition:transform 1.5s cubic-bezier(.16,1,.3,1),opacity 1.1s ease}
+  .feature-media.in img,.feature-media.in video{transform:scale(1);opacity:1}
+
+  /* ---------- sticky scroll (visuel fixe) ---------- */
+  .sticky-sec{background:var(--noir);color:#fff;border-top:1px solid var(--ligne)}
+  .sticky-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+  .sticky-media{position:sticky;top:12vh;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+  .sticky-media img{width:100%;display:block}
+  .sticky-steps{padding:40px 0}
+  .sticky-steps .step{padding:56px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sticky-steps .step:last-child{border-bottom:none}
+  .sticky-steps .n{font-family:var(--display);font-size:clamp(40px,6vw,72px);color:var(--jaune);line-height:1;letter-spacing:-.03em}
+  .sticky-steps h4{font-size:22px;font-weight:800;margin:14px 0 10px;text-transform:uppercase;letter-spacing:.02em}
+  .sticky-steps p{color:#c8c5b9;font-size:16px;max-width:42ch}
+
+  /* bandeau texte assemblé (façon "3 out of 5") */
+  /* effet "stands for" sticky : la section se fige, la pile défile */
+  .standsfor{background:var(--paille);border-top:1px solid var(--ligne);position:relative;height:340vh}
+  .sf-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+  .sf-grid{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,46px);flex-wrap:nowrap;width:100%}
+  .sf-left{font-family:var(--display);font-size:clamp(22px,3.4vw,42px);line-height:1.3;height:6.5em;display:flex;align-items:flex-start;padding-top:2.6em;text-transform:uppercase;letter-spacing:-.01em;color:var(--encre);text-align:right;flex:0 0 auto}
+  /* fenêtre fixe (5 lignes) ; la pile défile verticalement à l'intérieur */
+  .sf-viewport{flex:0 0 auto;width:min(58vw,560px);height:6.5em;overflow:hidden;position:relative;
+    font-family:var(--display);font-size:clamp(22px,3.4vw,42px);line-height:1.3;text-transform:uppercase;letter-spacing:-.01em;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.2em,#000 4.3em,transparent 6.5em);
+            mask-image:linear-gradient(to bottom,transparent 0,#000 2.2em,#000 4.3em,transparent 6.5em);}
+  .sf-list{list-style:none;margin:0;padding:0;will-change:transform;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+  .sf-list li{height:1.3em;display:flex;align-items:center;white-space:nowrap;transition:color .35s ease,opacity .35s ease}
+  .sf-list li.past{color:#9a978c;opacity:.45}     /* passé : gris clair */
+  .sf-list li.active{color:var(--jaune);opacity:1}        /* actif : jaune plein */
+  .sf-list li.future{color:var(--encre);opacity:.3}       /* à venir : noir estompé */
+  @media(max-width:680px){
+    .standsfor{height:280vh}
+    .sf-grid{flex-direction:column;gap:14px;text-align:center}
+    .sf-left{text-align:center}
+    .sf-viewport{font-size:clamp(22px,7vw,34px)}
+  }
+
+  /* pronostics team */
+  .pronos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+  .prono{border:1px solid var(--ligne);background:var(--blanc);padding:30px;border-radius:18px;transition:transform .3s,box-shadow .3s,border-color .3s;display:flex;flex-direction:column;gap:16px}
+  .prono:hover{transform:translateY(-5px);box-shadow:0 24px 56px -32px rgba(22,21,15,.45);border-color:var(--jaune)}
+  .prono .avatar{width:52px;height:52px;border-radius:50%;background:var(--jaune);color:var(--encre);font-family:var(--display);font-size:24px;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em}
+  .prono .who{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
+  .prono .pick{font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.1;text-transform:uppercase;letter-spacing:-.01em;margin-top:4px}
+  .prono .pick strong{color:var(--encre)}
+  .prono .pick{color:var(--encre-doux);font-weight:400}
+  .prono .tag-sure{display:inline-block;font-family:var(--body);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--jaune);color:var(--encre);padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:6px}
+  .prono p{font-size:14px;color:var(--encre-doux);font-style:italic}
+
+  /* citation Christian Prudhomme */
+  .prudhomme{background:var(--blanc)}
+  .quote-card{max-width:880px;margin:0 auto;background:var(--paille);border:1px solid var(--ligne);border-radius:24px;padding:clamp(34px,5vw,64px);position:relative;overflow:hidden}
+  .quote-card::before{content:"\201C";position:absolute;top:-.18em;left:.12em;font-family:var(--display);font-size:clamp(140px,18vw,240px);line-height:1;color:var(--jaune);opacity:.5;pointer-events:none}
+  .quote-tag{position:relative;display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--jaune);color:var(--encre);padding:7px 14px;border-radius:999px;margin-bottom:26px}
+  .quote-txt{position:relative;font-size:clamp(19px,2.4vw,27px);line-height:1.5;color:var(--encre);font-weight:500;margin:0;border:none;quotes:none}
+  .quote-txt strong{font-weight:800}
+  .quote-sign{position:relative;display:flex;flex-direction:column;gap:3px;margin-top:30px;padding-top:24px;border-top:1px solid var(--ligne)}
+  .sig-name{font-family:var(--display);font-size:clamp(18px,2.2vw,24px);text-transform:uppercase;letter-spacing:-.01em;color:var(--encre)}
+  .sig-role{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+
+  /* règles de bonne conduite : liste gauche + visuel droite, scroll verrouillé */
+  .conduite-track{position:relative;background:var(--paille);border-top:1px solid var(--ligne);height:520vh}
+  .conduite-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .cd2-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;width:100%}
+  .cd2-left .sec-eyebrow{margin-bottom:14px}
+  .cd2-h2{font-family:var(--display);font-size:clamp(26px,3.6vw,42px);line-height:1.04;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:30px}
+  .cd2-list{list-style:none;margin:0;padding:0;border-left:2px solid var(--ligne)}
+  .cd2-list li{padding:14px 0 14px 26px;position:relative;cursor:default}
+  .cd2-list li::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:2px;background:var(--jaune);transform:scaleY(0);transform-origin:top;transition:transform .4s ease}
+  .cd2-list li.active::before{transform:scaleY(1)}
+  .cd2-list li h3{font-size:clamp(18px,2.1vw,23px);font-weight:800;letter-spacing:-.01em;color:#c8c4b6;transition:color .35s ease}
+  .cd2-list li.active h3{color:var(--encre)}
+  .cd2-list li p{font-size:15px;color:var(--encre-doux);max-width:46ch;
+    max-height:0;opacity:0;overflow:hidden;margin-top:0;
+    transition:max-height .5s ease,opacity .4s ease,margin-top .4s ease}
+  .cd2-list li.active p{max-height:160px;opacity:1;margin-top:10px}
+
+  .cd2-right{position:relative}
+  .cd2-media{position:relative;width:100%;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:var(--noir);box-shadow:0 30px 70px -34px rgba(22,21,15,.5);border:1px solid var(--ligne)}
+  .cd2-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .6s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+  .cd2-img.is-active{opacity:1;transform:none}
+
+  .hcar-progress{height:4px;background:var(--ligne);border-radius:999px;overflow:hidden}
+  .hcar-progress span{display:block;height:100%;width:0;background:var(--jaune);border-radius:999px;transition:width .2s linear}
+
+  @media(max-width:820px){
+    .conduite-track{height:auto}
+    .conduite-sticky{position:relative;height:auto;padding:70px 0}
+    .cd2-grid{grid-template-columns:1fr;gap:30px}
+    .cd2-list li p{max-height:160px;opacity:1;margin-top:10px}      /* tout déplié sur mobile */
+    .cd2-list li h3{color:var(--encre)}
+    .cd2-media{aspect-ratio:16/10}
+    .cd2-img{position:relative;opacity:1;transform:none;display:none}
+    .cd2-img.is-active{display:block}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .conduite-track{height:auto}
+    .conduite-sticky{position:relative;height:auto;padding:70px 0}
+    .cd2-list li p{max-height:160px;opacity:1;margin-top:10px}
+    .cd2-list li h3{color:var(--encre)}
+  }
+
+  .infos-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+  .card{border:1px solid var(--ligne);background:var(--blanc);padding:34px;transition:border-color .3s,transform .3s,box-shadow .3s;border-radius:18px}
+  .card:hover{border-color:var(--jaune);transform:translateY(-4px);box-shadow:0 20px 50px -30px rgba(22,21,15,.4)}
+  .card .num{font-family:var(--display);font-size:14px;color:var(--jaune);letter-spacing:.1em}
+  .card h3{font-size:20px;font-weight:800;margin:14px 0 10px}
+  .card p{color:var(--encre-doux);font-size:15px}
+  .card a.link{color:var(--encre);font-weight:700;font-size:14px;text-decoration:none;display:inline-block;margin-top:14px;border-bottom:2px solid var(--jaune);padding-bottom:2px}
+  .card a.link:hover{color:var(--encre-doux)}
+
+  .btn{display:inline-block;background:var(--jaune);color:var(--encre);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;padding:16px 34px;border-radius:12px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(255,212,0,.7)}
+
+  .cta-band{background:var(--encre);color:#fff;padding:90px 0;text-align:center}
+  .cta-band h2{color:#fff;margin:0 auto 18px;max-width:20ch}
+  .cta-band h2 em{color:var(--jaune);font-style:normal}
+  .cta-band p{max-width:54ch;margin:0 auto 30px;font-size:17px;color:#c8c5b9}
+
+  footer{padding:60px 0 44px;text-align:center;color:var(--gris);font-size:14px;background:var(--blanc);border-top:1px solid var(--ligne)}
+  footer .ot{font-weight:800;color:var(--encre);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  footer a{color:var(--encre);text-decoration:none;border-bottom:1px solid var(--jaune)}
+
+  @media(max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .infos-grid{grid-template-columns:1fr}
+    .feature{grid-template-columns:1fr;gap:30px;padding:60px 0}
+    .feature:nth-child(even) .feature-media{order:0}
+    .sticky-grid{grid-template-columns:1fr;gap:20px}
+    .sticky-media{position:relative;top:0}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto}
+    .reveal,.slide-l,.slide-r{opacity:1;transform:none}
+    .profil img,.profil video,.feature-media img,.feature-media video{opacity:1;transform:none}
+    .standsfor{height:auto}
+    .sf-sticky{position:relative;height:auto;padding:80px 0}
+    .sf-viewport{height:auto}
+    .sf-list{transform:none!important}
+    .sf-list li{color:var(--encre)!important;opacity:1!important}
+    .caret{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="hero-deco"></div>
+  <div class="wrap">
+    <img class="hero-logo reveal in" src="http://letouraorcieres.fr/wp-content/uploads/2026/06/TDF-logo_que-Orcieres-scaled.png" alt="Logo Le Tour de France à Orcières – ville d'arrivée">
+    <span class="eyebrow reveal in d1">Étape 18 · Voiron → Orcières-Merlette</span>
+    <h1 class="reveal in d2">Le Tour de France<br>arrive à</h1>
+    <div class="type-line reveal in d2"><span id="typed"></span><span class="caret">&nbsp;</span></div>
+    <p class="lede reveal in d3">185 km à travers les Alpes, une montée finale pour les puncheurs, et une station qui retient son souffle. Jeudi 23 juillet 2026.</p>
+    <div class="date-badge reveal in d4"><span class="d">Jeu. 23 juillet</span><span class="l">2026</span></div>
+  </div>
+  <div class="scroll-hint">Défiler<span></span></div>
+</header>
+
+<section class="countdown" aria-label="Compte à rebours">
+  <div class="cd-label">Le Tour s'élance vers Orcières dans</div>
+  <div class="cd-grid" id="cd">
+    <div class="cd-unit"><div class="cd-num" id="cd-j">--</div><div class="cd-cap">Jours</div></div>
+    <div class="cd-unit"><div class="cd-num" id="cd-h">--</div><div class="cd-cap">Heures</div></div>
+    <div class="cd-unit"><div class="cd-num" id="cd-m">--</div><div class="cd-cap">Minutes</div></div>
+    <div class="cd-unit"><div class="cd-num" id="cd-s">--</div><div class="cd-cap">Secondes</div></div>
+  </div>
+</section>
+
+<!-- marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-title">Un événement porté par</div>
+  <div class="marquee" id="marquee">
+    <span class="item">Le Tour de France</span><span class="item">A.S.O.</span><span class="item">Orcières-Merlette 1850</span><span class="item">Office de Tourisme</span><span class="item">Hautes-Alpes</span><span class="item">Région Sud</span>
+    <span class="item">Le Tour de France</span><span class="item">A.S.O.</span><span class="item">Orcières-Merlette 1850</span><span class="item">Office de Tourisme</span><span class="item">Hautes-Alpes</span><span class="item">Région Sud</span>
+  </div>
+</div>
+
+<!-- gros chiffre distance -->
+<section class="bignum-band">
+  <span class="ghost reveal"><span class="counter hl" data-to="185" data-dur="2600">0</span><span class="u">km</span></span>
+  <div class="cap reveal d1">de Voiron à Orcières-Merlette</div>
+</section>
+
+<!-- l'étape complète -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">L'étape complète</div>
+    <h2 class="reveal d1">Une 18ᵉ étape de haute montagne</h2>
+    <p class="big reveal d2"><strong>185 km entre Voiron et Orcières-Merlette</strong>, dans la troisième semaine du Tour. À ce stade de la course, le classement général est souvent déjà dessiné — ce qui ouvre grand la porte aux baroudeurs. Une étape taillée pour une échappée qui va au bout.</p>
+
+    <div class="stats reveal d2">
+      <div class="stat"><div class="v"><span class="counter" data-to="185">0</span><span class="u"> km</span></div><div class="k">Distance</div></div>
+      <div class="stat"><div class="v"><span class="counter" data-to="3800" data-sep="1">0</span><span class="u"> m</span></div><div class="k">Dénivelé +</div></div>
+      <div class="stat"><div class="v"><span class="counter" data-to="1850" data-sep="1">0</span><span class="u"> m</span></div><div class="k">Altitude arrivée</div></div>
+      <div class="stat"><div class="v"><span class="counter" data-to="18">0</span><span class="u">ᵉ</span></div><div class="k">Étape du Tour</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- feature alternée 1 : profil étape -->
+<section class="block paille">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-text slide-l">
+        <div class="k">Le profil</div>
+        <h3>185 km de bosses jusqu'à la station</h3>
+        <p>Une longue journée alpine en troisième semaine. Le terrain idéal pour une échappée fleuve, quand les favoris du général se neutralisent et laissent la route aux audacieux.</p>
+        <div class="mini">
+          <div><b>185<small style="font-weight:400"> km</small></b><small>Distance</small></div>
+          <div><b>3 800<small style="font-weight:400"> m</small></b><small>Dénivelé +</small></div>
+        </div>
+      </div>
+      <figure class="feature-media slide-r">
+        <img src="http://letouraorcieres.fr/wp-content/uploads/2026/06/image003-1.png" alt="Profil complet de l'étape 18, Voiron – Orcières-Merlette" loading="lazy">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- feature alternée 2 : vidéo 3D -->
+<section class="block">
+  <div class="wrap">
+    <div class="feature">
+      <figure class="feature-media slide-l">
+        <video controls preload="metadata" playsinline poster="http://letouraorcieres.fr/wp-content/uploads/2026/06/image003-1.png">
+          <source src="http://letouraorcieres.fr/wp-content/uploads/2026/06/TDF26H_3D_ET18.mp4" type="video/mp4">
+          Votre navigateur ne peut pas lire cette vidéo. <a href="http://letouraorcieres.fr/wp-content/uploads/2026/06/TDF26H_3D_ET18.mp4">Télécharger la vidéo</a>.
+        </video>
+      </figure>
+      <div class="feature-text slide-r">
+        <div class="k">Le parcours en 3D</div>
+        <h3>Survolez les 185 kilomètres</h3>
+        <p>La vue 3D complète du tracé de l'étape, de Voiron jusqu'à la ligne d'arrivée d'Orcières-Merlette. Lancez la vidéo pour découvrir le relief de la journée.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- gros chiffre montée -->
+<section class="bignum-band">
+  <span class="ghost reveal"><span class="counter hl" data-to="7.1" data-dec="1" data-dur="2400">0</span><span class="u">km</span></span>
+  <div class="cap reveal d1">la montée finale, à 6,7 % de moyenne</div>
+</section>
+
+<!-- feature alternée 3 : la montée -->
+<section class="block paille">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">Ne pas confondre</div>
+    <h2 class="reveal d1">L'étape, puis la montée</h2>
+    <p class="big reveal d2">Deux choses distinctes : les 185 km de course d'un côté, et le <strong>final</strong> de l'autre — l'ascension vers Orcières 1850, qui décidera de tout.</p>
+    <div class="feature" style="border-top:none;padding-bottom:0">
+      <div class="feature-text slide-l">
+        <div class="k">La montée finale</div>
+        <h3>7,1 km à 6,7 %</h3>
+        <p>Dure, mais pas inhumaine. Une pente régulière qui récompense le punch et le placement plus que la pure explosivité — parfaite pour un coup de costaud en solitaire.</p>
+        <div class="mini">
+          <div><b>7,1<small style="font-weight:400"> km</small></b><small>Longueur</small></div>
+          <div><b>6,7<small style="font-weight:400"> %</small></b><small>Pente moyenne</small></div>
+        </div>
+      </div>
+      <figure class="feature-media slide-r">
+        <img src="http://letouraorcieres.fr/wp-content/uploads/2026/06/image007-1.png" alt="Profil de la montée finale vers Orcières-Merlette : 7,1 km à 6,7 %" loading="lazy">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- effet "stands for" sticky : Orcières, c'est ... -->
+<section class="standsfor" id="sf-track">
+  <div class="sf-sticky">
+    <div class="wrap sf-grid">
+      <div class="sf-left">Étape 18 :</div>
+      <div class="sf-viewport">
+        <ul class="sf-list" id="sf-list" aria-label="185 kilomètres, 3 800 m de dénivelé, une montée à 6,7 pour cent, une arrivée à 1 850 m, une étape pour les audacieux">
+          <li>185 kilomètres</li>
+          <li>3 800 m de dénivelé</li>
+          <li>une montée à 6,7 %</li>
+          <li>une arrivée à 1 850 m</li>
+          <li>une étape pour les audacieux</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- citation Christian Prudhomme -->
+<section class="block prudhomme">
+  <div class="wrap">
+    <div class="quote-card reveal">
+      <span class="quote-tag">Le mot de Christian Prudhomme · Directeur du Tour</span>
+      <blockquote class="quote-txt">
+        Les places sur le podium final ne sont pas forcément réparties à ce stade de la course. En revanche, les grimpeurs nettement distancés au classement général sont clairement identifiés, dont certains encore en grande forme. C'est l'heure pour eux d'aller chercher la victoire qui s'est refusée jusqu'ici, ou pourquoi pas de récidiver. <strong>Une explication entre aiglons est donc à prévoir en montant à Orcières-Merlette.</strong>
+      </blockquote>
+      <div class="quote-sign">
+        <span class="sig-name">Christian Prudhomme</span>
+        <span class="sig-role">Voiron › Orcières-Merlette · Étape 18</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- pronostics de la Team Orcières -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">Les pronos de la <b>Team Orcières</b></div>
+    <h2 class="reveal d1">Qui lèvera les bras à 1 850 m ?</h2>
+    <p class="big reveal d2">18ᵉ étape, troisième semaine : le général est souvent figé et les écarts faits. C'est exactement le genre de journée où <strong>une échappée peut aller au bout</strong>. Chacun y va de son favori — voici les paris de l'équipe.</p>
+    <div class="pronos">
+      <div class="prono reveal d1">
+        <div class="avatar">F</div>
+        <div class="prono-body">
+          <div class="who">Florent</div>
+          <div class="pick">parie sur <strong>Paul Seixas</strong></div>
+          <p>« L'espoir tricolore de 19 ans, révélation 2026. Une étape comme ça, sans pression du général, c'est fait pour qu'il tente un grand coup. »</p>
+        </div>
+      </div>
+      <div class="prono reveal d2">
+        <div class="avatar">M</div>
+        <div class="prono-body">
+          <div class="who">Mathilde</div>
+          <div class="pick">mise sur <strong>Tadej Pogačar</strong> <span class="tag-sure">La valeur sûre</span></div>
+          <p>« Pourquoi se compliquer ? Sur une arrivée en altitude, le patron reste le patron. Le pari le plus sage de la bande. »</p>
+        </div>
+      </div>
+      <div class="prono reveal d3">
+        <div class="avatar">A</div>
+        <div class="prono-body">
+          <div class="who">Alex</div>
+          <div class="pick">annonce la victoire de <strong>Kévin Vauquelin</strong></div>
+          <p>« Offensif, costaud dans les bosses et capable de tenir une échappée jusqu'au bout. Le baroudeur qui fait basculer la journée. »</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- règles de bonne conduite : liste à gauche + visuel à droite (scroll verrouillé) -->
+<section class="conduite-track" id="conduite-track">
+  <div class="conduite-sticky">
+    <div class="wrap cd2-grid">
+      <!-- colonne gauche : titres + accroches -->
+      <div class="cd2-left">
+        <div class="sec-eyebrow">Pour que la fête reste une fête</div>
+        <h2 class="cd2-h2">Les règles de bonne conduite</h2>
+        <ul class="cd2-list" id="cd2-list">
+          <li data-img="IMG_COUREURS">
+            <h3>Ne courez pas à côté des coureurs</h3>
+            <p>Ne vous placez jamais devant eux, même pour les encourager : vous risquez de les gêner ou de provoquer une chute.</p>
+          </li>
+          <li data-img="IMG_SELFIE">
+            <h3>Selfies : jamais sur la chaussée</h3>
+            <p>N'empiétez pas sur la route pour vos photos, vidéos et selfies. On se trompe vite sur la distance qui sépare l'objectif des coureurs.</p>
+          </li>
+          <li data-img="IMG_FUMIGENE">
+            <h3>Ni fumigènes, ni pétards</h3>
+            <p>Feux d'artifice, fumigènes et pétards sont interdits, quel que soit le calibre : ils mettent en danger le peloton et le public.</p>
+          </li>
+          <li data-img="IMG_ANIMAUX">
+            <h3>Animaux tenus en laisse</h3>
+            <p>Gardez vos animaux de compagnie en laisse et à bonne distance du bord de la route pendant le passage de la course.</p>
+          </li>
+          <li data-img="IMG_EAU">
+            <h3>N'aspergez pas les coureurs</h3>
+            <p>Par forte chaleur, l'envie est grande, mais l'eau projetée peut surprendre et déséquilibrer un coureur lancé à pleine vitesse.</p>
+          </li>
+          <li data-img="IMG_ENFANTS">
+            <h3>Surveillez les enfants</h3>
+            <p>Tenez les plus jeunes par la main, restez derrière les barrières quand il y en a, et écartez-vous bien dans les virages.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- colonne droite : visuels (un par item, on remplace les src) -->
+      <div class="cd2-right">
+        <div class="cd2-media" id="cd2-media">
+          <img class="cd2-img is-active" src="IMG_COUREURS" alt="Ne courez pas à côté des coureurs" loading="lazy">
+          <img class="cd2-img" src="IMG_SELFIE" alt="Selfies : jamais sur la chaussée" loading="lazy">
+          <img class="cd2-img" src="IMG_FUMIGENE" alt="Ni fumigènes ni pétards" loading="lazy">
+          <img class="cd2-img" src="IMG_ANIMAUX" alt="Animaux tenus en laisse" loading="lazy">
+          <img class="cd2-img" src="IMG_EAU" alt="N'aspergez pas les coureurs" loading="lazy">
+          <img class="cd2-img" src="IMG_ENFANTS" alt="Surveillez les enfants" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="hcar-progress" style="margin:28px clamp(24px,6vw,90px) 0"><span id="hcar-bar"></span></div>
+  </div>
+</section>
+
+<!-- sticky scroll : le jour J -->
+<section class="block sticky-sec">
+  <div class="wrap">
+    <div class="sticky-grid">
+      <figure class="sticky-media">
+        <img src="https://woody.cloudly.space/app/uploads/orcieres/2025/09/thumbs/GillesBaron20-0881-1920x960.webp" alt="Orcières-Merlette 1850">
+      </figure>
+      <div class="sticky-steps">
+        <div class="step reveal">
+          <div class="n">01</div>
+          <h4>Anticiper l'accès</h4>
+          <p>Consultez les fermetures de routes et les conditions de circulation avant de monter à la station. Les axes ferment tôt le jour de l'arrivée.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">02</div>
+          <h4>Se placer tôt</h4>
+          <p>Rejoignez la station et les zones spectateurs en avance. Les meilleurs spots le long de la montée finale partent vite.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">03</div>
+          <h4>Vivre la Fan Zone</h4>
+          <p>Animations, écrans géants et ambiance toute la journée : Orcières devient ville d'arrivée le 23 juillet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- plan interactif -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">Plan interactif</div>
+    <h2 class="reveal d1">Repérez-vous le jour J</h2>
+    <p class="big reveal d2">Fan Zone, accès, zones spectateurs et points clés de l'arrivée : explorez la station sur le plan interactif.</p>
+    <div class="reveal d2">
+      <!-- 🐱 Conteneur du Grincat 🐱 -->
+      <div id="grincat-iframe-id" style="width:100%;height:75vh;min-height:360px;margin-top:40px;border:1px solid var(--ligne);border-radius:16px;overflow:hidden"></div>
+    </div>
+  </div>
+</section>
+
+<!-- infos pratiques -->
+<section class="block paille">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal">Infos pratiques</div>
+    <h2 class="reveal d1">Tout savoir pour le jour J</h2>
+    <p class="big reveal d2">Animations en amont, déroulé du jour J et modalités de déplacement les 22 et 23 juillet.</p>
+    <div class="infos-grid">
+      <div class="card reveal d1">
+        <div class="num">01</div>
+        <h3>Se déplacer</h3>
+        <p>Fermetures de routes, conditions de circulation et stationnement à anticiper avant de monter à la station.</p>
+        <a class="link" href="https://woody.cloudly.space/app/uploads/orcieres/2026/05/Carte-circulation-1.jpg" target="_blank" rel="noopener">Carte des fermetures →</a><br>
+        <a class="link" href="https://woody.cloudly.space/app/uploads/orcieres/2026/05/Conditions-de-circulation-stationnement.jpg" target="_blank" rel="noopener">Circulation & stationnement →</a>
+      </div>
+      <div class="card reveal d2">
+        <div class="num">02</div>
+        <h3>Animations & Fan Zone</h3>
+        <p>Orcières devient ville d'arrivée le 23 juillet : Fan Zone, animations et ambiance festive toute la journée.</p>
+        <a class="link" href="https://www.orcieres.com/agenda/le-tour-de-france-orcieres-ville-darrivee-orcieres-fr-6061776/" target="_blank" rel="noopener">Ville d'arrivée →</a><br>
+        <a class="link" href="https://www.orcieres.com/agenda/fan-zone-tour-de-france-2026-orcieres-fr-6483738/" target="_blank" rel="noopener">Fan Zone 2026 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap">
+    <h2 class="reveal">Vivez les coulisses : <em>devenez bénévole</em></h2>
+    <p class="reveal d1">Envie de partager de bons moments au grand air et de participer à la réussite de l'arrivée du Tour à Orcières ? Rejoignez la Team Orcières — et repartez avec des goodies.</p>
+    <a class="btn reveal d2" href="https://forms.cloud.microsoft/e/BV4U0bpfsy" target="_blank" rel="noopener">Je deviens bénévole</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="ot">Office de tourisme d'Orcières</div>
+    <p>1 rue des Écrins · 05170 Orcières · <a href="tel:+33492558989">04 92 55 89 89</a></p>
+    <p style="margin-top:14px">© 2026 — Orcières Merlette 1850</p>
+  </div>
+</footer>
+
+<script>
+/* compte à rebours */
+(function(){
+  var cible=new Date("2026-07-23T16:00:00+02:00").getTime();
+  var j=document.getElementById("cd-j"),h=document.getElementById("cd-h"),
+      m=document.getElementById("cd-m"),s=document.getElementById("cd-s");
+  function pad(n){return n<10?"0"+n:""+n;}
+  function tick(){
+    var diff=cible-Date.now();
+    if(diff<=0){j.textContent="00";h.textContent="00";m.textContent="00";s.textContent="00";
+      document.querySelector(".cd-label").textContent="Le Tour est à Orcières !";clearInterval(t);return;}
+    var x=Math.floor(diff/1000);
+    j.textContent=Math.floor(x/86400);h.textContent=pad(Math.floor(x%86400/3600));
+    m.textContent=pad(Math.floor(x%3600/60));s.textContent=pad(x%60);
+  }
+  tick();var t=setInterval(tick,1000);
+})();
+
+/* effet machine à écrire */
+(function(){
+  var el=document.getElementById("typed");
+  if(!el)return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent="Orcières Merlette";return;}
+  var mots=["Orcières Merlette","la maison","1850m d'altitude","la montagne"];
+  var mot=0,car=0,eff=false;
+  function loop(){
+    var courant=mots[mot];
+    if(!eff){
+      el.textContent=courant.slice(0,car+1);car++;
+      if(car===courant.length){eff=true;return setTimeout(loop,1500);}
+    }else{
+      el.textContent=courant.slice(0,car-1);car--;
+      if(car===0){eff=false;mot=(mot+1)%mots.length;}
+    }
+    setTimeout(loop,eff?55:110);
+  }
+  loop();
+})();
+
+/* barre de progression */
+(function(){
+  var bar=document.getElementById("progress");
+  function upd(){
+    var st=document.documentElement.scrollTop||document.body.scrollTop;
+    var h=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+    bar.style.width=(h>0?(st/h*100):0)+"%";
+  }
+  window.addEventListener("scroll",upd,{passive:true});upd();
+})();
+
+/* reveals + slides + zoom images (via .in) */
+(function(){
+  var els=document.querySelectorAll(".reveal:not(.in),.slide-l,.slide-r,.profil,.feature-media");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}
+    });
+  },{threshold:.18});
+  els.forEach(function(e){io.observe(e)});
+})();
+
+/* effet "stands for" sticky : pile qui défile + 3 états selon le scroll */
+(function(){
+  var track=document.getElementById("sf-track");
+  var list=document.getElementById("sf-list");
+  if(!track||!list)return;
+  var items=list.querySelectorAll("li");
+  if(!items.length)return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    items.forEach(function(li){li.classList.add("active")});return;
+  }
+  var n=items.length;
+  var ticking=false;
+  function apply(){
+    ticking=false;
+    var r=track.getBoundingClientRect();
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    var scrollable=r.height-vh;               // distance de scroll utile
+    var done=Math.min(Math.max(-r.top,0),scrollable);
+    var p=scrollable>0?done/scrollable:0;     // progression 0 -> 1
+    var pos=p*(n-1);                          // position continue dans la liste
+    var idx=Math.round(pos);
+    idx=Math.max(0,Math.min(n-1,idx));
+    // translation continue (fluide) : la pile suit le scroll, ligne médiane à 2.6em
+    list.style.transform="translateY("+(2.6-pos*1.3)+"em)";
+    items.forEach(function(li,k){
+      li.classList.remove("past","active","future");
+      if(k<idx)li.classList.add("past");
+      else if(k===idx)li.classList.add("active");
+      else li.classList.add("future");
+    });
+  }
+  function update(){
+    if(!ticking){ticking=true;requestAnimationFrame(apply);}
+  }
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  apply();
+})();
+
+/* compteurs */
+(function(){
+  function fmt(n,dec,sep){
+    var s=dec>0?n.toFixed(dec).replace(".",","):Math.round(n).toString();
+    if(sep){var p=s.split(",");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");s=p.join(",");}
+    return s;
+  }
+  function run(el){
+    var to=parseFloat(el.dataset.to),dur=parseInt(el.dataset.dur||"2200",10),
+        dec=parseInt(el.dataset.dec||"0",10),sep=el.dataset.sep==="1",start=null;
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min((ts-start)/dur,1);
+      var e=1-Math.pow(1-p,3);
+      el.textContent=fmt(to*e,dec,sep);
+      if(p<1)requestAnimationFrame(step);else el.textContent=fmt(to,dec,sep);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters=document.querySelectorAll(".counter");
+  if(!("IntersectionObserver" in window)){counters.forEach(run);return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){run(en.target);io.unobserve(en.target);}
+    });
+  },{threshold:.5});
+  counters.forEach(function(c){io.observe(c)});
+})();
+
+/* règles : liste gauche + visuel droite, piloté au scroll verrouillé */
+(function(){
+  var track=document.getElementById("conduite-track");
+  var list=document.getElementById("cd2-list");
+  var media=document.getElementById("cd2-media");
+  var bar=document.getElementById("hcar-bar");
+  if(!track||!list||!media)return;
+  var items=list.querySelectorAll("li");
+  var imgs=media.querySelectorAll(".cd2-img");
+  var n=items.length;
+  function setActive(idx){
+    items.forEach(function(li,k){li.classList.toggle("active",k===idx);});
+    imgs.forEach(function(im,k){im.classList.toggle("is-active",k===idx);});
+  }
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setActive(0);return;}
+  function update(){
+    var r=track.getBoundingClientRect();
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    var scrollable=r.height-vh;
+    var done=Math.min(Math.max(-r.top,0),scrollable);
+    var p=scrollable>0?done/scrollable:0;
+    if(bar)bar.style.width=(p*100)+"%";
+    var idx=Math.min(n-1,Math.floor(p*n));
+    setActive(idx);
+  }
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  setActive(0);update();
+})();
+</script>
+
+<!-- 🐱 Script Grincat 🐱 -->
+<script type="text/javascript">
+(function() {
+    var s = document.createElement('script');
+    s.type = "text/javascript";
+    s.defer = true;
+    s.src = "https://orcieres.grincat.io/grincat-loader.js";
+    s.onload = function() {
+        new GrincatLoader.GrincatBridge().initialize({
+            "containerId": "grincat-iframe-id",
+            "variant": "01999acf-5940-77ea-9640-97b2ff4c634b",
+            "view": "01999ad5-2505-7271-8e70-79bea7d4f1c0",
+            "lang": "fr",
+            "lazy": true,
+            "module": "019a896c-0a43-7e6a-82c8-443a5f7e8a56"
+        });
+    };
+    document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>
